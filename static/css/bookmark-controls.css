@@ -1,0 +1,2 @@
+
+.bookmark-tabs,.bookmark-toolbar{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}.bookmark-toolbar select{max-width:100%;background:var(--panel,#222a32);color:var(--text,#eee);border:1px solid var(--line,#49535b);border-radius:6px;padding:8px}.bookmark-item-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:5px}.bookmark-item-main small{color:var(--muted,#aab4be);overflow-wrap:anywhere}.bookmark-item-main .aio-bookmark-open{width:100%}

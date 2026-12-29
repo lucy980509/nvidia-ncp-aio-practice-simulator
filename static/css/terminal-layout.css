@@ -1,0 +1,1 @@
+#realterm{height:390px;background:#101418;padding:8px;overflow:hidden}#realtools{padding:10px;border-bottom:1px solid #3d494f;display:flex;flex-wrap:wrap;gap:8px;align-items:center}#realtools[hidden],#realterm[hidden],#term[hidden],#termform[hidden]{display:none!important}#realtools button{white-space:normal}#realstatus{font-size:12px;color:#b0bec8;flex-basis:100%}

@@ -1,0 +1,25 @@
+
+/* Keep R3 navigation, mock center, and real Kubernetes connection intact. */
+(()=>{
+const previous=execute,oldLoad=load,oldGrade=grade,oldBegin=begin,oldEnter=enterLab,oldCapture=capture,oldPrompt=prompt,oldReset=$('reset').onclick,oldReturn=returnPractice;
+const models=new Map();
+const isSL=()=>current().section===0;
+const model=()=>{if(!models.has(index))models.set(index,createSlurmLab({...current(),id:current().sourceId||current().id}));return models.get(index)};
+function sync(){if(isSL()){const c=model().checks();stage=c.length?Math.round(current().steps.length*c.filter(Boolean).length/c.length):0;}}
+function banner(){if(isSL()&&!exam){$('term').replaceChildren();print('R10 · Stateful Slurm / BCM 11 simulator. Type help. No real system commands are executed.','sys');setprompt();}}
+load=function(i){models.delete(i);let r=oldLoad(i);banner();return r};
+begin=function(i){models.clear();return oldBegin(i)};
+enterLab=function(i){let target=exam?.[i];if(target!==undefined&&!examStates[target]&&target!==index)models.delete(target);let r=oldEnter(i);sync();setprompt();return r};
+returnPractice=function(){models.clear();let r=oldReturn();banner();return r};
+capture=function(){sync();return oldCapture()};
+$('reset').onclick=function(){if(exam&&isSL()){if(confirm('Reset this task? Only this task’s state will be erased.')){models.delete(index);delete examStates[index];delete examScores[index];phase='review';enterLab(position)}return}return oldReset()};
+prompt=function(){return isSL()?model().prompt():oldPrompt()};
+const dialog=document.createElement('dialog');dialog.style.cssText='width:min(740px,94vw);background:#181d22;color:#e8edf2;border:1px solid #526145;border-radius:8px;padding:20px';dialog.innerHTML='<h3>Simulated file editor</h3><p></p><textarea style="width:100%;height:260px;font-family:monospace;box-sizing:border-box"></textarea><div><button>Save</button> <button>Cancel</button></div>';document.body.append(dialog);let edit=null;
+dialog.querySelector('button').onclick=()=>{if(!edit||edit.idx!==index){dialog.close();return}try{edit.model.saveFile(edit.path,dialog.querySelector('textarea').value);print('File saved (simulated).');sync();dialog.close()}catch(e){print(e.message,'error');dialog.close()}};dialog.querySelectorAll('button')[1].onclick=()=>dialog.close();
+execute=function(raw,echo=true){if(!isSL())return previous(raw,echo);let m=model();if(echo)print(prompt()+' '+raw,'cmdline');if(raw.trim()==='clear'){$('term').replaceChildren();return}let editor=raw.trim().match(/^(?:sudo\s+)?(?:vi|vim|nano)\s+(\S+)$/);if(editor){try{let data=m.file(editor[1]);edit={idx:index,model:m,path:editor[1]};dialog.querySelector('p').textContent=editor[1];dialog.querySelector('textarea').value=data;dialog.showModal()}catch(e){print(e.message,'error')}return}let before=stage,r=m.run(raw);if(r.out)print(r.out,r.error?'error':'');sync();setprompt();if(before<current().steps.length&&m.checks().every(Boolean)&&!exam)print('All goals satisfied. Click Check answer.','sys')};
+grade=function(){if(!isSL())return oldGrade();let q=current(),c=model().checks();sync();if(exam)return;let pct=Math.round(100*c.filter(Boolean).length/c.length),out=$('gradeout');out.classList.remove('hidden');out.replaceChildren();let h=document.createElement('b');h.textContent=(pct===100?'PASS':'Not complete')+' · '+pct+'%';h.className=pct===100?'pass':'warn';out.append(h);Array.from($('tasks').children).forEach((li,i)=>{let ok=!!c[i];li.className=ok?'task-ok':'task-bad';li.querySelector('.taskmark').textContent=ok?'✓':'×';li.querySelector('.taskstatus').textContent=ok?'Correct':'Incomplete';let row=document.createElement('div');row.className=ok?'pass':'muted';row.textContent=(ok?'✓ ':'○ ')+q.tasks[i];out.append(row)});if(pct===100){progress[index]='done';save();nav()}else if(progress[index]==='done'){delete progress[index];save();nav()}};$('grade').onclick=grade;
+// Sources are separate from the answer paths and remain available during practice.
+let resources=document.createElement('details');resources.className='navgroup';let heading=document.createElement('summary');heading.textContent='Additional Resources';resources.append(heading);for(let [name,url] of [['BCM 11 — Workload Management','https://docs.nvidia.com/base-command-manager/product-manuals/11/admin/workloadmanagement'],['BCM 11 — Cluster Configuration','https://docs.nvidia.com/base-command-manager/product-manuals/11/admin/configuring'],['Slurm scontrol','https://slurm.schedmd.com/scontrol.html'],['Slurm srun','https://slurm.schedmd.com/srun.html'],['Slurm GRES','https://slurm.schedmd.com/gres.html'],['Slurm slurmd (-G / -C)','https://slurm.schedmd.com/slurmd.html'],['Kubernetes GPU scheduling','https://kubernetes.io/docs/tasks/manage-gpus/scheduling-gpus/']]){let a=document.createElement('a');a.href=url;a.textContent=name;a.target='_blank';a.rel='noopener noreferrer';a.style.cssText='display:block;padding:6px;color:inherit;font-size:12px';resources.append(a)}let navbox=$('nav');navbox.after(resources);const priorNav=nav;nav=function(){let r=priorNav();resources.hidden=!!exam;return r};
+window.r4SlurmModel=model;banner();
+})();
+
