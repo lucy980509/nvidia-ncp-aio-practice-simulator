@@ -23,10 +23,23 @@ with sync_playwright() as p:
         page.goto((root / 'static/index.html').as_uri())
     page.wait_for_timeout(500)
     counts = page.evaluate('''() => [examChallenges.length, aioAdditionalChallenges.length, blindChallenges.length]''')
-    assert counts == [55,24,17], counts
+    assert counts == [56,24,17], counts
     assert page.evaluate('''() => aioAdditionalChallenges.map(q=>q.id).join(',')''') == ','.join(f'AX{i:02}' for i in range(1,25))
+    driver = page.evaluate("""() => {
+        const q=examChallenges.find(q=>q.id==='A20');
+        const m=window.aioExamEngine(q);
+        m.run('ssh node04');
+        const early=m.run('modprobe nvidia');
+        const premature=m.run('nvidia-smi');
+        const before=m.checks();
+        for (const step of q.steps) m.run(step.cmd);
+        const final=m.checks();
+        const fresh=window.aioExamEngine(q);
+        return {section:q.section, early:early.error && early.out.includes('Module nvidia not found'), premature:premature.error, before, final, reset:fresh.checks()};
+    }""")
+    assert driver == {'section':0,'early':True,'premature':True,'before':[False]*5,'final':[True]*5,'reset':[False]*5}, driver
     assert not errors, errors
     assert not external, external
     assert not failed, failed
-    print('PASS: startup, 96 scenarios, AX ordering, no external requests or browser errors')
+    print('PASS: startup, 97 scenarios, AX ordering, A20 state transitions, no external requests or browser errors')
     browser.close()

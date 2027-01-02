@@ -10,7 +10,7 @@ An unofficial, independent, offline browser-based practice simulator for the NVI
 
 ## Contents
 
-- 79 standalone practical labs (55 core labs and 24 additional labs).
+- 80 standalone practical labs (56 core labs and 24 additional labs).
 - 50 knowledge practice questions and five timed full mock exams (150 knowledge question slots and 15 practical assessment slots).
 - Blind troubleshooting scenarios integrated into mock exams; these are not a separate standalone practice menu.
 - Browser-local progress, bookmarks, latest submitted exam results, and navigation preferences.
